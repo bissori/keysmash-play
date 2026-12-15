@@ -782,6 +782,36 @@ body:not(.fps) #hit[data-evolving] :is(#key,#keyNeon){scale:var(--morph-scale,1)
 @media(max-height:400px){#winfx.evolved.frenzy #reaction{width:21dvh}#winfx.evolved.frenzy #bravo{font-size:8dvh;margin-bottom:5px}}
 @media(max-height:400px){.fps #winfx.evolved.frenzy .medal{top:calc(38dvh + 12px)}.fps #winfx.evolved.frenzy #reaction{display:none}.fps #winfx.evolved.frenzy #incomeJump{margin-top:5px}}
 @media(prefers-reduced-motion:reduce){#evolve{display:none}}
+/* 승급은 단일 카드에 원화 두 장과 결과를 묶는다. 실제 자판의 입력은 그대로 둔다. */
+#upgradeBanner:not([hidden]){position:fixed;z-index:10;pointer-events:none;transform:translateX(-50%);container-type:size;display:grid;grid-template-rows:26% 56% 18%;text-align:center;white-space:nowrap;isolation:isolate;border:2px solid #ffdc82;color:#fff4c6;background:linear-gradient(115deg,#271738,#1c1634 62%,#282044);box-shadow:0 0 0 3px #130d28,0 5px 0 2px #100f24,0 7px 30px #651abb55;image-rendering:pixelated}
+#upgradeBanner:not([hidden])~#winfx.shine .medal{display:none}
+body.fps:has(#upgradeBanner:not([hidden])) #keyCard,body:has(#upgradeBanner:not([hidden])) :is(#combo,#notice){visibility:hidden}
+.upgradeHead,.upgradePair,#upgradeFoot{display:flex;align-items:center;justify-content:center}
+.upgradeHead{gap:5cqw;background:linear-gradient(90deg,#3d1c62,#70328a 50%,#3d1c62);box-shadow:inset 0 2px #ffffff20,inset 0 -2px #120e29;color:#fff3a3;text-shadow:0 2px #9d4a29,0 4px #271034;font-size:clamp(18px,min(7.5cqw,16cqh),33px);letter-spacing:.02em}
+.upgradeHead i{width:.63em;height:.78em;background:#ffe478;clip-path:polygon(40% 0,60% 0,60% 21%,75% 21%,75% 39%,100% 39%,100% 61%,75% 61%,75% 79%,60% 79%,60% 100%,40% 100%,40% 79%,25% 79%,25% 61%,0 61%,0 39%,25% 39%,25% 21%,40% 21%)}
+.upgradePair{position:relative;padding:2cqh 2cqw;gap:1cqw;background:repeating-linear-gradient(0deg,#ffffff04 0 1px,transparent 1px 4px)}
+.upgradePair>div{height:100%;display:grid;justify-items:center;align-items:center}
+.oldBoard,.newBoard{width:39cqw;grid-template-rows:25% 50% 25%;font-size:clamp(11px,min(4cqw,9cqh),18px);line-height:1.15;letter-spacing:-.025em}
+.oldBoard{color:#dad6ed;background:#121126;box-shadow:inset 0 0 0 1px #4d416c}
+.newBoard{color:#abffef;background:radial-gradient(ellipse at center,#23476d,#16203f);box-shadow:inset 0 0 0 2px #62eed4,0 0 10px #50f8ff2f}
+.upgradePair img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;min-height:0;min-width:0}
+.oldBoard img,.newBoard img{width:87%}.newBoard img{filter:drop-shadow(0 1px 3px #68eaff80)}
+.oldBoard b,.newBoard b{font-size:.94em;color:#c2b8da}.newBoard b{color:#ffe79b}
+.upgradeArrow{width:15cqw;grid-template-rows:54% 22% 24%;font-size:clamp(11px,min(4.2cqw,9cqh),18px);color:#ffda78;line-height:1}
+.upgradeArrow b:empty{display:none}.upgradeArrow:has(b:empty){grid-template-rows:68% 32%}
+.upgradeArrow i{width:min(10cqw,17cqh);height:75%;background:#ffdb74;clip-path:polygon(0 35%,55% 35%,55% 0,72% 0,72% 18%,86% 18%,86% 34%,100% 34%,100% 66%,86% 66%,86% 82%,72% 82%,72% 100%,55% 100%,55% 65%,0 65%)}
+#upgradeBanner[data-great=yes] .upgradeArrow b{color:#ffe775;text-shadow:2px 2px #b3216d}
+#upgradeBanner[data-great=yes] .upgradeHead{background:linear-gradient(90deg,#62245e,#aa326a 50%,#62245e)}
+#upgradeFoot{background:#100f24;border-top:1px solid #5b4678;color:#b6ecff;font-size:clamp(11px,min(4.1cqw,9.5cqh),18px);font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){
+ #upgradeBanner{animation:upgradeEnter .32s .1s steps(6,end) both}
+ #upgradeBanner[data-state=start] .newBoard{filter:brightness(0) invert(1);opacity:.72}
+ #upgradeBanner[data-state=shown] .newBoard{animation:deckReveal .27s steps(6,end) both}
+ #upgradeBanner[data-state=end]{animation:upgradeLeave .17s steps(6,end) both}
+ @keyframes upgradeEnter{from{opacity:0;transform:translate(-50%,10px) scale(.94)}70%{opacity:1;transform:translate(-50%,-2px) scale(1.02)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+ @keyframes deckReveal{0%{filter:brightness(0) invert(1)}44%{filter:brightness(1.7);scale:1.04}100%{filter:none;scale:1}}
+ @keyframes upgradeLeave{to{opacity:0;translate:0 -7px}}
+}
 
 /* 방문 장면은 게임 화면의 작은 카드와 분리한다. */
 body dialog#visit{--gold:#ffcb88;--tone:#ff9b80;--paper:#fff2da;--dim:#c5b5d5;--rule:#624563;--night:#1d172d;color:var(--paper);background:repeating-linear-gradient(0deg,#140e2000 0px 3px,#0f0b191f 3px 4px),radial-gradient(ellipse at 37% 29%,#542742,#191329 63%,#0c0a16);padding:8px;overscroll-behavior:contain}
@@ -1127,7 +1157,13 @@ body.fps #dock #compactOdds:hover{background:#223245}
  body:not(.fps) #dock[data-empty]{grid-template-rows:26px 26px minmax(34px,1fr) auto 25px}
 }
 
-body dialog:is(#lifePanel,#quickMenu){padding:0;background:#141f2c;color:#ffeecb;border:2px solid #57798a;box-shadow:0 4px 0 #09121e;max-height:92dvh;width:min(444px,94vw);isolation:isolate;line-height:1.55}body #lifePanel[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}#lifePages{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 10px;scrollbar-width:thin}#lifePanel .lifeBar,#quickMenu .compactMenuHead{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 10px;background:#22364a;font-size:16px}#lifePanel button,#quickMenu button{font-size:13px;min-height:40px;color:#ffedc6;border:1px solid #4d697d;background:#26384c;padding:6px 9px}#lifePanel button:active,#quickMenu button:active{background:#415668}#lifeTabs{display:grid;grid-template-columns:repeat(4,1fr)}#lifePanel #lifeTabs button[aria-pressed=true],#lifePanel button[aria-pressed=true]{background:#77e3c1;color:#13252d;opacity:1}#lifePanel #lifeTabs button{border:0}#lifePanel .lifeHero{display:flex;align-items:center;gap:12px;padding:9px 4px;border-bottom:1px dashed #587089;margin-bottom:5px}#lifePanel img{width:23%;max-height:70px;object-fit:contain;image-rendering:pixelated}#lifePanel small{display:block;font-size:12px;color:#c0d8df;line-height:1.65;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}#lifePanel b{font-size:14px}#lifePanel .lifeRow,#lifePanel .lifeTree{display:block;width:100%;text-align:left;margin:4px 0;padding:8px;background:#1c2b3a;border:1px solid transparent}#lifePanel button.lifeRow{background:#254249;border:1px solid #4b9e8c}#lifePanel button.lifeRow b::after{content:'  ›';color:#95ffd8}#lifePanel .paths{display:grid;grid-template-columns:1fr 1fr 1.16fr;gap:5px;margin-top:6px}#lifePanel .paths button{padding:5px 0;font-size:12px}#lifePanel .paths button:enabled{color:#92ffe4;border-color:#70b7ad}#lifePanel .paths button:disabled:not([aria-pressed=true]){opacity:.63}#lifePanel #lifeNote,#quickMenu #skillInfo{font-size:12px;padding:9px 12px;color:#ffdc95;background:#22364a;white-space:pre-line;word-break:keep-all}#quickMenu .compactCommands{padding:10px;margin:0;grid-template-columns:repeat(2,1fr);gap:6px}#quickMenu button:disabled{opacity:.48}#lifePages[data-page=ending] .lifeHero{flex-direction:column;padding:22px 12px}#lifePages[data-page=ending] .lifeHero b{color:#ffe98b;font-size:19px}#lifePages[data-page=ending] .lifeHero img{width:65%;max-height:24vh}#lifePages[data-page=ending] .lifeHero small{margin-top:12px;font-size:14px}#lifeOpen.point::after{content:'•';margin-left:3px;color:#fbc355}#stage[data-fever]{box-shadow:inset 0 0 0 3px #ffbf53}#stage[data-fever]::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 3px #ffca5d,inset 0 0 45px #fcb2354d;pointer-events:none;z-index:4}.payRain{pointer-events:none;position:absolute;inset:0;overflow:hidden;z-index:3}.payRain i{position:absolute;width:12px;height:12px;top:-22px;opacity:0;background:#f8b733;box-shadow:inset 2px 2px #fff2a2,inset -2px -2px #a76825,0 0 0 2px #4a310f;animation:payDrop 960ms steps(32) both}.payRain i::after{content:'';position:absolute;left:5px;top:3px;width:2px;height:6px;background:#bc791b}@keyframes payDrop{0%{top:-5%;opacity:0}12%,78%{opacity:1}52%{transform:scaleX(.28)}100%{top:98%;opacity:0;transform:scaleX(.9)}}
+body dialog:is(#lifePanel,#quickMenu){padding:0;background:#141f2c;color:#ffeecb;border:2px solid #57798a;box-shadow:0 4px 0 #09121e;max-height:92dvh;width:min(444px,94vw);isolation:isolate;line-height:1.55}body #lifePanel[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}#lifePages{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 10px;scrollbar-width:thin}#lifePanel .lifeBar,#quickMenu .compactMenuHead{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 10px;background:#22364a;font-size:16px}#lifePanel button,#quickMenu button{font-size:13px;min-height:40px;color:#ffedc6;border:1px solid #4d697d;background:#26384c;padding:6px 9px}#lifePanel button:active,#quickMenu button:active{background:#415668}#lifeTabs{display:grid;grid-template-columns:repeat(4,1fr)}#lifePanel #lifeTabs button[aria-pressed=true],#lifePanel button[aria-pressed=true]{background:#77e3c1;color:#13252d;opacity:1}#lifePanel #lifeTabs button{border:0}#lifePanel .lifeHero{display:flex;align-items:center;gap:12px;padding:9px 4px;border-bottom:1px dashed #587089;margin-bottom:5px}#lifePanel img{width:23%;max-height:70px;object-fit:contain;image-rendering:pixelated}#lifePanel small{display:block;font-size:12px;color:#c0d8df;line-height:1.65;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}#lifePanel b{font-size:14px}#lifePanel .lifeRow,#lifePanel .lifeTree{display:block;width:100%;text-align:left;margin:4px 0;padding:8px;background:#1c2b3a;border:1px solid transparent}#lifePanel button.lifeRow{background:#254249;border:1px solid #4b9e8c}#lifePanel button.lifeRow b::after{content:'  ›';color:#95ffd8}#lifePanel .paths{display:grid;grid-template-columns:1fr 1fr 1.16fr;gap:5px;margin-top:6px}#lifePanel .paths button{padding:5px 0;font-size:12px}#lifePanel .paths button:enabled{color:#92ffe4;border-color:#70b7ad}#lifePanel .paths button:disabled:not([aria-pressed=true]){opacity:.63}#lifePanel #lifeNote,#quickMenu #skillInfo{font-size:12px;padding:9px 12px;color:#ffdc95;background:#22364a;white-space:pre-line;word-break:keep-all}#quickMenu .compactCommands{padding:10px;margin:0;grid-template-columns:repeat(2,1fr);gap:6px}#quickMenu button:disabled{opacity:.48}#lifePages[data-page=ending] .lifeHero{flex-direction:column;padding:22px 12px}#lifePages[data-page=ending] .lifeHero b{color:#ffe98b;font-size:19px}#lifePages[data-page=ending] .lifeHero img{width:65%;max-height:24vh}#lifePages[data-page=ending] .lifeHero small{margin-top:12px;font-size:14px}#lifeOpen.point::after{content:'•';margin-left:3px;color:#fbc355}
+#stage canvas#feverTunnel{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:-1;filter:none;image-rendering:pixelated}
+#stage[data-fever] #rushLabel:not(:empty){background:#190834;color:#fffa8a;box-shadow:inset 3px 0 #ff2e9f,inset -3px 0 #03ffe5,0 2px #070312;padding-inline:9px}
+body #stage[data-fever]:has(#liveLine:empty) #combo:not(:empty){top:65px;bottom:auto}
+body.fps #stage[data-fever]:has(#liveLine:empty) #notice:not(:empty){top:65px;bottom:auto}
+body.fps #stage[data-fever]:has(#liveLine:empty):has(#notice:not(:empty)) #combo:not(:empty){top:auto;bottom:74px}
+.payRain{pointer-events:none;position:absolute;inset:0;overflow:hidden;z-index:3}.payRain i{position:absolute;width:12px;height:12px;top:-22px;opacity:0;background:#f8b733;box-shadow:inset 2px 2px #fff2a2,inset -2px -2px #a76825,0 0 0 2px #4a310f;animation:payDrop 960ms steps(32) both}.payRain i::after{content:'';position:absolute;left:5px;top:3px;width:2px;height:6px;background:#bc791b}@keyframes payDrop{0%{top:-5%;opacity:0}12%,78%{opacity:1}52%{transform:scaleX(.28)}100%{top:98%;opacity:0;transform:scaleX(.9)}}
 </style><!-- Three.js r180
 The MIT License
 
@@ -1162,7 +1198,7 @@ THE SOFTWARE.
 <div id="sight" hidden></div><div id="prompt" hidden></div><div id="movePad" aria-label="이동"><i></i></div>
 <div id="commands"><button id="freeLook" title="마우스로 둘러보기 · F / 해제 Esc">F　시점 고정</button><button id="returnDesk" aria-keyshortcuts="R" title="현재 책상으로 복귀 · 책상 앞에서는 다음 자리로 이동">R　책상으로</button></div>
 <div id="guide"><span>WASD 이동　·　드래그 시점　·　클릭 / E 사용　·　Space 타격</span></div>
-<aside id="keyCard" hidden aria-label="키보드 정보"><div id="keyData"></div><button id="moreOdds" type="button">확률 상세</button></aside><canvas id="world" width="384" height="256" aria-label="나의 게임방"></canvas><button hidden class="crt" id="monitor" aria-label="모니터로 PC 열기1" aria-haspopup="dialog"><span aria-hidden="true">PC</span></button><button hidden class="crt" id="monitor2" aria-label="모니터로 PC 열기2" aria-haspopup="dialog"><span aria-hidden="true">PC</span></button><button hidden class="crt" id="monitor3" aria-label="모니터로 PC 열기3" aria-haspopup="dialog"><span aria-hidden="true">PC</span></button><button hidden class="crt" id="monitor4" aria-label="모니터로 PC 열기4" aria-haspopup="dialog"><span aria-hidden="true">PC</span></button><button hidden class="crt" id="monitor5" aria-label="모니터로 PC 열기5" aria-haspopup="dialog"><span aria-hidden="true">PC</span></button><div id="notice" role="status"></div><div id="unlockFlow" role="status" hidden><img alt=""><span></span></div><div id="combo"></div><button id="parcel" hidden>택배 도착</button><button id="sandbox" hidden>테스트 중</button><div id="slots"></div>
+<aside id="keyCard" hidden aria-label="키보드 정보"><div id="keyData"></div><button id="moreOdds" type="button">확률 상세</button></aside><canvas id="world" width="384" height="256" aria-label="나의 게임방"></canvas><canvas id="feverTunnel" aria-hidden="true" hidden></canvas><button hidden class="crt" id="monitor" aria-label="모니터로 PC 열기1" aria-haspopup="dialog"><span aria-hidden="true">PC</span></button><button hidden class="crt" id="monitor2" aria-label="모니터로 PC 열기2" aria-haspopup="dialog"><span aria-hidden="true">PC</span></button><button hidden class="crt" id="monitor3" aria-label="모니터로 PC 열기3" aria-haspopup="dialog"><span aria-hidden="true">PC</span></button><button hidden class="crt" id="monitor4" aria-label="모니터로 PC 열기4" aria-haspopup="dialog"><span aria-hidden="true">PC</span></button><button hidden class="crt" id="monitor5" aria-label="모니터로 PC 열기5" aria-haspopup="dialog"><span aria-hidden="true">PC</span></button><div id="notice" role="status"></div><div id="unlockFlow" role="status" hidden><img alt=""><span></span></div><div id="combo"></div><button id="parcel" hidden>택배 도착</button><button id="sandbox" hidden>테스트 중</button><div id="slots"></div>
  <div class="roomCaption"><span id="roomName"></span><span id="airTag" hidden></span><span id="tipTag" title="연타 후원" role="status" aria-label="연타 후원" hidden></span></div>
 </section>
 <section id="wakeReport" class="sleepSummary" role="status" aria-atomic="true" hidden></section>
@@ -1198,6 +1234,15 @@ THE SOFTWARE.
 </div>
 </main>
 <canvas id="evolve" aria-hidden="true" hidden></canvas>
+<div id="upgradeBanner" hidden role="status" aria-atomic="true">
+ <div class="upgradeHead"><i aria-hidden="true"></i><strong id="upgradeTitle">업그레이드 성공</strong><i aria-hidden="true"></i></div>
+ <div class="upgradePair">
+  <div class="oldBoard"><b id="oldTier"></b><img alt="" id="oldDeck"><span id="oldName"></span></div>
+  <div class="upgradeArrow"><img alt="" id="upgradeHero"><b id="upgradeKind"></b><i aria-hidden="true"></i></div>
+  <div class="newBoard"><b id="newTier"></b><img alt="" id="newDeck"><span id="newName"></span></div>
+ </div>
+ <div id="upgradeFoot"></div>
+</div>
 <div id="winfx" role="status" aria-live="polite"><canvas id="wave" aria-hidden="true"></canvas><div class="medal"><img id="reaction" alt=""><strong id="bravo"></strong><b id="boost"></b><small id="incomeJump"></small></div></div>
 <dialog id="intro" aria-label="프롤로그 · 새벽 네 시">
  <div class="flipTop"><span><b>KEY</b>SMASH</span><button id="skipIntro">건너뛰기 »</button></div>
@@ -7134,7 +7179,7 @@ function lightKeys(kind,serial,reduced){
  glow(start);
 }
 function darken(){
- stopEvolution();clearResult();
+ closePromotion();stopEvolution();clearResult();
 }
 // 결과 카드와 일반 네온을 교체해도 승급 시계는 계속 간다.
 function clearResult(){
@@ -7344,13 +7389,20 @@ function cutIn(kind,title,change,detail,large=false,upgrade=false){
 function shine(b,auto,great,before,slot,upgrade=false){
  const l=b.level;if(auto&&b!==current()&&!complete(l))return;
  $('notice').replaceChildren();
- const title=great?'대성공':upgrade?'자동 승급':complete(l)?'+10 완성!':'강화 성공';
+ const title=great?'대성공':upgrade?'업그레이드 성공':complete(l)?'+10 완성!':'강화 성공';
  const change=upgrade?`${great?'자동 승급 · ':''}${D.lv[before].model} +10 → ${D.lv[l].model} +0`:`${D.lv[l].model}  +${rankOf(before)} → +${rankOf(l)}${great&&complete(l)?' 완성!':''}`;
  const result=s.media.live?`${(rate(before)/100).toFixed(2)} → ${(rate(l)/100).toFixed(2)} G/초`:`판매가 ${G(saleValue(before))} → ${G(saleValue(l))}`;
  cutIn(great?'great':'up',title,(auto?`${b.machine?'기계':'AI'} ${slot}번 · `:'')+change,result,great||upgrade||complete(l),upgrade);
- if(upgrade&&b===current()&&!openSheets()&&!noMotion())startEvolution(b,before);
+ if(upgrade&&b===current()&&!openSheets()){
+  if(!noMotion())startEvolution(b,before);
+  showPromotion(b,before,great,auto?`${b.machine?'기계':'AI'} ${slot}번`:'',result);
+ }else if(promotionCard?.board===b){
+  $('upgradeFoot').textContent=`${title} · +${rankOf(before)} → +${rankOf(l)}`;
+ }
 }
 function setback(b,{kind,slot,before,level,fee}){
+ // 다른 책상의 결과 중 화면 전체에 알리는 완전파괴만 승급보다 앞선다.
+ if(promotionCard?.board===b||kind==='wreck')closePromotion();
  if(evolution?.board===b&&(kind==='wreck'||kind==='break'||modelOf(level)!==modelOf(before)))stopEvolution();
  const old=`${s.boards.length>1?slot+'번 · ':''}${D.lv[before].model} +${rankOf(before)}`;
  if(kind==='wreck')cutIn(kind,'완전파괴',old+' 소실 · 복구 불가','빈 자리 · 구매 또는 보관함에서 장착');
@@ -7360,6 +7412,56 @@ function setback(b,{kind,slot,before,level,fee}){
 }
 // 승급 판정은 끝났다. 이전 외형만 빛이 찰 때까지 잠시 보존한다.
 let evolution=null;
+// 승급 안내는 연타로 교체되는 일반 결과보다 오래 남는다.
+let promotionCard=null;
+function closePromotion(){
+ if(!promotionCard)return;
+ cancelAnimationFrame(promotionCard.frame);promotionCard=null;
+ $('upgradeBanner').hidden=true;
+}
+function placePromotion(){
+ if(!promotionCard)return;
+ const panel=$('upgradeBanner'),r=$('stage').getBoundingClientRect();
+ const room=promotionCard.pixel?r.height:r.height*.55;
+ const w=Math.min(456,r.width-20),h=Math.min(226,w*.56,room-12);
+ panel.style.width=Math.floor(w)+'px';panel.style.height=Math.floor(h)+'px';
+ panel.style.left=Math.round(r.left+r.width/2)+'px';
+ panel.style.top=Math.round(r.top+Math.max(6,(room-h)/2))+'px';
+}
+window.addEventListener('resize',placePromotion);
+function showPromotion(board,before,great,source,result){
+ closePromotion();
+ const panel=$('upgradeBanner'),level=board.level,started=performance.now();
+ const active=promotionCard={board,art:keyArt(level),pixel:isPixel(),frame:0};
+ for(const [side,index,rank] of [['old',before,10],['new',level,0]]){
+  const tier=modelOf(index);
+  const owner=source&&side==='old'?source+' · ':'';
+  $(side+'Tier').textContent=`${owner}${tier+1}호`;
+  $(side+'Deck').src=pics['deck'+keyArt(index)];
+  $(side+'Name').textContent=`${D.lv[index].model} +${rank}`;
+ }
+ $('upgradeHero').src=pics[great?'player-wild-3':'player-cheer'];
+ $('upgradeKind').textContent=great?'대성공':'';
+ $('upgradeFoot').textContent=result;
+ panel.dataset.great=great?'yes':'no';panel.dataset.state='start';
+ placePromotion();panel.hidden=false;
+ function updatePromotion(now){
+  if(promotionCard!==active)return;
+  const age=now-started;
+  if(age>=2200){closePromotion();return}
+  if(current()!==board||board.empty||keyArt(board.level)!==active.art||isPixel()!==active.pixel||openSheets()||stop()){
+   // 메뉴나 책상 전환 뒤 이전 승급 결과가 다시 나타나지 않게 한다.
+   if($('winfx').classList.contains('evolved'))clearResult();
+   closePromotion();return;
+  }
+  // 흰빛 안에서 실제 원화를 교체하는 순간 새 기종을 공개한다.
+  if(panel.dataset.state==='start'&&(!evolution||evolution.oldId===null))panel.dataset.state='shown';
+  if(age>=2030&&panel.dataset.state!=='end')panel.dataset.state='end';
+  active.frame=requestAnimationFrame(updatePromotion);
+ }
+ updatePromotion(started);
+}
+
 function evolutionPose(){return evolution}
 function displayArt(b){return evolution?.board===b&&evolution.oldId!=null?'k'+evolution.oldId:keyArt(b.level)}
 // 승급 중에도 현재 보이는 원화의 비율을 쓴다. 3D 투영은 건드리지 않는다.
@@ -7469,7 +7571,6 @@ function drawFlare(g,ms,white,ease){
   g.globalAlpha=f;star(px,py,r*f*1.2);
  }
 }
-
 // 보관함 안에서는 자동 타격과 정산 시계가 멈춘다.
 let sellingId=null;
 function rackArt(level){return `<span class="rackArt">${pic('deck'+keyArt(level))}</span>`}
@@ -8532,6 +8633,80 @@ function compactHUD(){
  }
  get('moveInfo').textContent=b.empty?'':moves[modelOf(l)][0]+' ›';get('moveInfo').disabled=!!b.empty;
 }
+// 피버 시계만 읽는다. 연타와 자동 타격은 터널을 다시 시작하지 않는다.
+const feverColors=['#ff1374','#ff4931','#ffad00','#fff629','#9dff10','#00ff87','#00ffe6','#03cfff','#3562ff','#9325ff','#e81eff','#ff0db4'];
+let feverFrame='';
+function paintFever(left){
+ const el=$('feverTunnel');
+ if(!left){
+  if(!el.hidden){el.hidden=true;feverFrame=''}
+  return;
+ }
+ const stage=$('stage'),w=stage.clientWidth,h=stage.clientHeight;
+ if(!w||!h)return;
+ const still=noMotion(),pixel=isPixel(),age=still?750:Math.max(0,5000-left);
+ const frame=[w,h,pixel,still,Math.floor(age/32)].join(':');
+ if(frame===feverFrame)return;
+ const g=el.getContext('2d');if(!g)return;
+ feverFrame=frame;el.hidden=false;
+ const unit=Math.max(2,Math.ceil(Math.max(w,h)/540));
+ const W=Math.ceil(w/unit),H=Math.ceil(h/unit);
+ if(el.width!==W||el.height!==H){el.width=W;el.height=H}
+ g.clearRect(0,0,W,H);g.save();
+ const scale=Math.min(W,H)/2,turn=Math.PI*2,t=age/1000;
+ g.translate(W/2,H/2);g.scale(W/2,H/2);
+ // 원근을 정하는 공통 소실점. 외곽에서만 보랏빛 음영을 더한다.
+ const shade=g.createRadialGradient(0,0,.48,0,0,1.19);
+ shade.addColorStop(0,'#19002c00');shade.addColorStop(.56,'#12062d80');shade.addColorStop(1,'#12062def');
+ g.fillStyle=shade;g.fillRect(-1,-1,2,2);
+ const neon=g.createConicGradient(t*.83-Math.PI*.65,0,0);
+ for(let j=0;j<=feverColors.length;j++)neon.addColorStop(j/feverColors.length,feverColors[j%feverColors.length]);
+ g.fillStyle=neon;g.globalAlpha=.4;g.fillRect(-1,-1,2,2);
+ const glow=(size,amount,core)=>{
+  g.strokeStyle=neon;
+  for(const [width,alpha] of [[6,.12],[2.6,.34],[1,1]]){
+   g.globalAlpha=amount*alpha;g.lineWidth=width*size;g.stroke();
+  }
+  if(core){g.strokeStyle='#fffaff';g.lineWidth=Math.max(.5/scale,size*.3);g.globalAlpha=amount*.86;g.stroke()}
+ };
+ // 연결된 다각형과 분리된 짧은 광선을 서로 다른 깊이에 둔다.
+ const point=(a,r)=>g.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+ g.lineJoin='round';g.beginPath();
+ for(let j=0;j<24;j++){
+  const a=turn*j/24;
+  g.moveTo(.54*Math.cos(a),.54*Math.sin(a));point(a,1.46);
+ }
+ glow(.009,.46,false);
+ for(let j=0;j<5;j++){
+  const z=(j/5+t*.42)%1,r=.49+.99*z*z;
+  g.beginPath();
+  for(let i=0;i<16;i++)point((i+.5)*turn/16,r);
+  g.closePath();glow(.006+.021*z*z,Math.min(1,z*1.65),true);
+ }
+ for(let band=0;band<3;band++){
+  g.beginPath();
+  for(let j=band;j<84;j+=3){
+   const a=(j+.27*Math.sin(j*37))*turn/84,dx=Math.cos(a),dy=Math.sin(a);
+   const phase=(j*.618034+t*(.64+band*.11))%1;
+   const tip=.54+.96*phase*phase,tail=tip-(.08+band*.066)*tip;
+   g.moveTo(tail*dx,tail*dy);point(a,tip);
+  }
+  glow(.011+.006*band,.98,band!==0);
+ }
+ // 중앙은 투명하게 남긴다. 3D에서는 자판 쪽의 광량을 한 번 더 낮춘다.
+ g.globalCompositeOperation='destination-in';g.globalAlpha=1;
+ const mask=g.createRadialGradient(0,0,.46,0,0,1.06);
+ mask.addColorStop(0,'#0000');mask.addColorStop(.2,'#0002');mask.addColorStop(.65,'#000d');mask.addColorStop(1,'#000');
+ g.fillStyle=mask;g.fillRect(-1,-1,2,2);
+ if(!pixel){
+  g.translate(0,.43);g.scale(1,.45);
+  const gap=g.createRadialGradient(0,0,.64,0,0,1.04);
+  gap.addColorStop(0,'#0000');gap.addColorStop(.55,'#0003');gap.addColorStop(1,'#000');
+  g.fillStyle=gap;g.fillRect(-1,-4,2,8);
+ }
+ g.restore();el.style.opacity=still?'0.78':String(Math.min(1,.42+age/170,left/310));
+}
+
 // 닫힌 장부에는 타격 정보만 남긴다. 저장본의 채팅과 클립은 텍스트로 표시한다.
 let lifeTab='skills',feedSelection=0,pulseMessage='',pulseUntil=0,latestLife=null;
 const lifeTabs={skills:'성장',air:'방송',life:'인생',stats:'키보드'};
@@ -8642,8 +8817,8 @@ function drawLife(tab,message=''){
 function pulseNotice(h,gift,message){
  if(s.rest.left||stop())return;
  const amount=gift.coins?' +'+G(gift.coins):'';
- const text=message||(h.kind==='wreck'&&gift.coins?'인기 급상승':h.chain>1?'대성공 ×'+h.chain:h.start?'피버 · 자동 폭주':h.skill||'')+amount;
- if(text){pulseMessage=text;pulseUntil=performance.now()+1750}
+ const text=message||(h.kind==='wreck'&&gift.coins?'인기 급상승':h.chain>1?'대성공 ×'+h.chain:h.skill||'')+amount;
+ if(text||h.start){pulseMessage=text;pulseUntil=performance.now()+1750}
  if(noMotion()||!gift.coins)return;
  const stage=$('stage');stage.querySelector('.payRain')?.remove();
  const rain=makeLine(stage,'div','','payRain');rain.setAttribute('aria-hidden','true');
@@ -8655,7 +8830,13 @@ function pulseNotice(h,gift,message){
 function pulseClock(){
  if(!$('rushLabel')||!s?.enc)return;
  const ms=feverLeft(s,pulseTime());
- const label=stop()||s.rest.left?'':(ms?'피버 '+(ms/1000).toFixed(1)+'초  ':'')+(performance.now()<pulseUntil?pulseMessage:'');
+ const visible=ms&&s.started&&!s.pending&&!s.rest.left&&!stop()&&!openSheets()?ms:0;
+ $('stage').toggleAttribute('data-fever',!!visible);
+ paintFever(visible);
+ const surge=visible&&s.boards.some(b=>b.bot&&!b.hold&&!b.empty&&b.down<=s.t);
+ const clock=visible?'피버 '+(ms/1000).toFixed(1)+'초'+(surge?' · 자동 폭주':''):'';
+ const message=performance.now()<pulseUntil?pulseMessage:'';
+ const label=stop()||s.rest.left?'':[clock,message].filter(Boolean).join('  ');
  if($('rushLabel').textContent!==label)$('rushLabel').textContent=label;
  if(!ms&&current().hot&&!stop()&&!openSheets())render();
 }
@@ -8667,7 +8848,6 @@ function lifeHUD(){
  $('lifeOpen').classList.toggle('point',pathPoints(s.path)>0);
  const b=current(),l=b.level,skill=moves[modelOf(l)];
  $('skillInfo').textContent=b.empty?'빈 자리':`${boardName(l)}  ·  ${G(activeOffer(b))}\n${skill[0]}  /  ${skill[1]}`;
- $('stage').toggleAttribute('data-fever',!!feverLeft(s,pulseTime())&&!s.rest.left);
  pulseClock();
 }
 function paintTrophy(put){
