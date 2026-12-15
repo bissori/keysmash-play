@@ -610,9 +610,11 @@ body:not(.fps) #strikeRow.multi{column-gap:8px;grid-template-columns:44px minmax
 .deskArrow:enabled:is(:active,:focus-visible){color:#131b25}
 .deskArrow:disabled{color:#607079}
 body:not(.fps) #hit::before,body:not(.fps) #hit::after{display:none}
-#strikeRow.multi #hit{--kw:min(96%,255cqh);--kh:min(88%,38.6cqw);min-width:0}
-#strikeRow.multi #key{width:var(--kw);height:var(--kh)}
-#strikeRow.multi #keyNeon{width:calc(var(--kw) + 24px);height:calc(var(--kh) + 24px)}
+/* 인트로처럼 원본 비율로 맞춘다. 타격 영역은 그대로 두고 네온만 자판 크기를 따른다. */
+body:not(.fps) #hit{--kw:min(var(--key-limit,82cqw),88cqh * var(--deck-ratio));--kh:calc(var(--kw) / var(--deck-ratio))}
+body:not(.fps) #strikeRow.multi #hit{--key-limit:96cqw;min-width:0}
+body:not(.fps) #key{width:var(--kw);height:auto;object-fit:contain}
+body:not(.fps) #keyNeon{width:calc(var(--kw) + 24px);height:calc(var(--kh) + 24px)}
 /* 성공·대성공과 네 가지 결과를 본편 값 그대로 유지한다. */
 body:not(.fps) #outcomes{grid-area:results}
 body:not(.fps) #risks{grid-area:risks}
@@ -6930,12 +6932,21 @@ function setback(b,{kind,slot,before,level,fee}){
 let evolution=null;
 function evolutionPose(){return evolution}
 function displayArt(b){return evolution?.board===b&&evolution.oldId!=null?'k'+evolution.oldId:keyArt(b.level)}
+// 승급 중에도 현재 보이는 원화의 비율을 쓴다. 3D 투영은 건드리지 않는다.
+function showDeck(art){
+ const id='deck'+art;
+ if(isPixel()){
+  const source=img[id];
+  $('hit').style.setProperty('--deck-ratio',source.naturalWidth/source.naturalHeight);
+ }
+ $('key').src=pics[id];
+}
 function stopEvolution(){
  if(!evolution)return;
  cancelAnimationFrame(evolution.frame);evolution=null;
  const c=$('evolve');c.hidden=true;delete c.dataset.phase;
  delete $('hit').dataset.evolving;$('key').style.removeProperty('--morph-light');
- $('key').src=pics['deck'+keyArt(current().level)];
+ showDeck(keyArt(current().level));
 }
 function startEvolution(board,before){
  const begin=performance.now(),from=modelOf(before),c=$('evolve'),g=c.getContext('2d');
@@ -6949,7 +6960,7 @@ function startEvolution(board,before){
   if(ms>=1310||seq!==fxSeq||board!==current()||art!==keyArt(board.level)||pixel!==isPixel()||noMotion()||openSheets()){stopEvolution();return}
   const phase=ms<300?'charge':ms<515?'flash':'reveal';
   if(c.dataset.phase!==phase)c.dataset.phase=$('hit').dataset.evolving=phase;
-  if(ms>=395&&run.oldId!=null){run.oldId=null;$('key').src=pics['deck'+art]}
+  if(ms>=395&&run.oldId!=null){run.oldId=null;showDeck(art)}
   const glow=run.light=ease((ms-100)/215)*(1-ease((ms-490)/240));
   $('key').style.setProperty('--morph-light',`contrast(${1-glow}) brightness(${1+glow*1.8}) drop-shadow(0 0 ${4+9*glow}px #ffadef) drop-shadow(0 0 ${3+4*glow}px #82faff)`);
   const u=Math.max(1,Math.ceil(Math.min(innerWidth,innerHeight)/245));
@@ -8179,7 +8190,7 @@ function render(){
  if(wait)$('repairClock').textContent=(b.lastHit?.kind==='wreck'?'교체 ':'수리 ')+wait+'초';
 
  $('hit').setAttribute('aria-label',b.empty?'빈 자리 · 키보드 없음':locked?'방송국 카메라 필요 · 콩팥 열기':'키보드 샷건 · '+$('lvl').textContent+(auto?' · 탭하면 수동 전환':''));
- $('hit').classList.toggle('auto',auto);if(!b.empty)$('key').src=pics['deck'+displayArt(b)];$('key').style.filter=`drop-shadow(0 0 ${rankOf(lv)*.65}px ${D.lv[lv].color})`;
+ $('hit').classList.toggle('auto',auto);if(!b.empty)showDeck(displayArt(b));$('key').style.filter=`drop-shadow(0 0 ${rankOf(lv)*.65}px ${D.lv[lv].color})`;
  $('hire').disabled=!!b.empty||off||complete(lv);$('helper').src=pics[b.machine?'machine':'ai-shop'];$('hireLabel').textContent=b.machine?(auto?'자동 샷건기계 · 초당 1타':'자동 샷건기계 · 대기'):b.bot?(auto?'AI 작동 중':'AI 대기 중'):'AI 도우미';
  const teamed=crew>1&&aiWorking(b,s)&&!off;
  $('hire').toggleAttribute('data-team',teamed);
