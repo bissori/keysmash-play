@@ -5695,7 +5695,7 @@ function punch(b,bot=false,clientX=null){
  else if(bot&&b.machine)b.pressAt=performance.now()+100;
  if(good){shine(b,bot,kind==='great',before,slot,promoted)}
  else if(blocked){
-  if(b===current())darken();notify(text,icon,2150);beep(784);
+  if(b===current())clearResult();notify(text,icon,2150);beep(784);
  }else if(kind!=='keep'){
   if(b===current()||kind==='wreck')setback(b,s.lastHit);
   else notify(text,icon,kind==='drop'?1450:2550);
@@ -6336,7 +6336,6 @@ function roomPress(x,y,b,now){
  }
 }
 function swing(clientX,bot){
- if(evolution)darken();
  const now=performance.now(),quick=now-latestSwing<285,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const board=current(),machine=bot&&board.machine,robot=bot&&!machine,fx=$('ramFX');fx.hidden=true;
  const id=++swingId,hand=$('hand'),key=$('key'),hit=$('hit');latestSwing=now;
@@ -6349,6 +6348,8 @@ function swing(clientX,bot){
  const manualRoom=!bot&&!reduce&&isPixel();
  // 첫 결과만 접촉 뒤에 띄운다. 이미 보이는 카드는 연타 중에도 유지한다.
  const result=$('winfx');
+ // 다음 타격은 승급 카드만 닫는다. 눌림과 반동은 빛 위에 합성한다.
+ if(evolution&&result.classList.contains('evolved'))result.className='';
  const carry=manualRoom&&result.matches('.shine,.loss');
  clearRoomBlow();
  if(!bot)clack(impact,false);
@@ -6711,7 +6712,11 @@ function lightKeys(kind,serial,reduced){
  glow(start);
 }
 function darken(){
- stopEvolution();stopNeon();
+ stopEvolution();clearResult();
+}
+// 결과 카드와 일반 네온을 교체해도 승급 시계는 계속 간다.
+function clearResult(){
+ stopNeon();
  clearTimeout(fxTimer);cancelAnimationFrame(fxFrame);fxSeq++;
  const fx=$('winfx');fx.querySelector('.retiring')?.remove();
  fx.className='';$('hit').classList.remove('charged','dented');
@@ -6881,7 +6886,7 @@ function cutIn(kind,title,change,detail,large=false,upgrade=false){
  const down=kind==='drop',quiet=repair||down||kind==='up',strong=large||kind==='wreck',reduced=noMotion();
  const report=quiet&&!upgrade&&!large;
  const deal=report&&kind==='up'&&fx.matches('.shine.report[data-result="up"]');
- darken();const serial=fxSeq;
+ clearResult();const serial=fxSeq;
  if(deal)dealSuccess(fx,reduced);
  const face=$('reaction');
  // 두 시점은 같은 시계를 쓴다. 일반 성공과 수리는 문구만 더 오래 남긴다.
@@ -6924,6 +6929,7 @@ function shine(b,auto,great,before,slot,upgrade=false){
  if(upgrade&&b===current()&&!openSheets()&&!noMotion())startEvolution(b,before);
 }
 function setback(b,{kind,slot,before,level,fee}){
+ if(evolution?.board===b&&(kind==='wreck'||kind==='break'||modelOf(level)!==modelOf(before)))stopEvolution();
  const old=`${s.boards.length>1?slot+'번 · ':''}${D.lv[before].model} +${rankOf(before)}`;
  if(kind==='wreck')cutIn(kind,'완전파괴',old+' 소실 · 복구 불가','빈 자리 · 구매 또는 보관함에서 장착');
  else if(kind==='break')cutIn(kind,'키보드 파손',old+' 유지',`수리비 −${G(fee)} · ${repairTime(before)}초 후 복구`);
@@ -6952,24 +6958,25 @@ function stopEvolution(){
  showDeck(keyArt(current().level));
 }
 function startEvolution(board,before){
+ stopEvolution();
  const begin=performance.now(),from=modelOf(before),c=$('evolve'),g=c.getContext('2d');
  const run=evolution={board,oldId:from+20*s.editions[from],light:0,size:1,frame:0};
  const clip=x=>Math.min(1,Math.max(0,x)),ease=x=>clip(x)**2*(3-2*clip(x));
- const pixel=isPixel(),art=keyArt(board.level),seq=fxSeq;
+ const pixel=isPixel(),art=keyArt(board.level);
  let lag=null;
  c.hidden=false;
  function paintShift(now){
   if(evolution!==run)return;
   const age=Math.max(0,now-begin);
-  if(age>=1310||seq!==fxSeq||board!==current()||art!==keyArt(board.level)||pixel!==isPixel()||noMotion()||openSheets()){stopEvolution();return}
-  // 첫 순백 프레임이 늦으면 잔광 시간을 줄인다. 판정과 종료 시각은 그대로 둔다.
+  if(age>=1310||board!==current()||board.empty||art!==keyArt(board.level)||pixel!==isPixel()||noMotion()||openSheets()){stopEvolution();return}
+  // 늦은 첫 프레임과 교체 직전의 정지 모두 잔광 시간에서 보정한다.
   if(age>=265&&lag===null)lag=Math.min(560,Math.max(0,age-300));
-  const ms=age-(lag??0);
+  let ms=age-(lag??0);
+  if(run.oldId!=null&&ms>490){ms=395;lag=age-ms}
   const phase=ms<300?'charge':ms<515?'flash':'reveal';
   if(c.dataset.phase!==phase)c.dataset.phase=$('hit').dataset.evolving=phase;
-  if(ms>=395&&run.oldId!=null){run.oldId=null;showDeck(art)}
-  // 순백 구간 안에서만 원화를 교체한다. 몸체가 한 번만 작아졌다 튀어나온다.
   const glow=run.light=ease((ms-125)/140)*(1-ease((ms-490)/48));
+  if(ms>=395&&run.oldId!=null){run.oldId=null;showDeck(art)}
   const size=run.size=1-.145*ease((ms-235)/219)+.20*ease((ms-454)/104)-.065*ease((ms-558)/132)+.01*ease((ms-690)/96);
   if(pixel){
    $('hit').style.setProperty('--morph-scale',size);
@@ -6996,18 +7003,19 @@ function startEvolution(board,before){
 // 자판 중앙의 빛은 등장 순간 걷고, 테두리의 반짝임만 남긴다.
 function drawFlare(g,ms,white,ease){
  const pop=ease((ms-423)/72),scatter=1-(1-ease((ms-466)/300))**2;
- const core=white*(.74+.26*pop);
+
  const star=(x,y,a)=>{
   if(a<=0)return;
   g.beginPath();g.moveTo(x-a,y);
   for(const [u,v] of [[-.18,-.18],[0,-1.55],[.18,-.18],[1,0],[.18,.18],[0,1.55],[-.18,.18]])g.lineTo(x+u*a,y+v*a);
   g.closePath();g.fill();
  };
- if(core>0){
+ // 주먹과 충격파 위에서도 자판 중심은 순백을 유지한다. 가장자리만 흐린다.
+ if(white>0){
   g.save();g.scale(1,.48);
   const radius=153+pop*24,light=g.createRadialGradient(0,0,0,0,0,radius);
-  light.addColorStop(0,'#fff');light.addColorStop(.45,'#ffffffff');light.addColorStop(.64,'#ffffffbb');light.addColorStop(.83,'#edfbff38');light.addColorStop(1,'#ffffff00');
-  g.globalAlpha=core;g.fillStyle=light;g.fillRect(-radius,-radius,radius*2,radius*2);g.restore();
+  light.addColorStop(0,'#fff');light.addColorStop(.54,'#fff');light.addColorStop(.67,'#ffffffbb');light.addColorStop(.83,'#edfbff38');light.addColorStop(1,'#ffffff00');
+  g.globalAlpha=white;g.fillStyle=light;g.fillRect(-radius,-radius,radius*2,radius*2);g.restore();
  }
  g.fillStyle='#fff';
  // 백색 섬광이 자판 양옆으로 갈라진다. 새 기종의 중앙은 가리지 않는다.
