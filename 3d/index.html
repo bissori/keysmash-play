@@ -186,7 +186,13 @@ body:has(#winfx:is(.shine,.loss)) :is(#combo,#notice){visibility:hidden}
 body:has(#winfx.calm) #hit.charged #key{animation:softKey .35s .08s steps(5) both}
 /* 파손은 주황색 정비 알림만 띄운다. 완전파괴의 균열과 키보드 섬광은 쓰지 않는다. */
 #winfx.loss.calm{--glow:#ffbf65;--shadow:#694022}
-.calm.loss .medal{left:var(--roomX);top:var(--roomY);max-width:min(92vw,var(--roomWidth),450px);background:#211e1bfa;border-color:var(--glow);box-shadow:0 3px #100f13,inset 0 -3px #49392c;animation:none}
+/* 연타 중에는 같은 자리에서 결과만 바꾼다. */
+@keyframes reportLife{0%{opacity:var(--entry,.2)}5%,93%{opacity:1}100%{opacity:0}}
+#winfx.report{animation-name:reportLife}
+.report .medal{left:var(--roomX);top:var(--roomY);width:min(340px,92vw,var(--roomWidth))}
+#winfx.report.refresh{--entry:var(--carryAlpha)}
+.report.refresh :is(.medal,#reaction){animation:none}
+.calm.loss .medal{background:#211e1bfa;border-color:var(--glow);box-shadow:0 3px #100f13,inset 0 -3px #49392c;animation:none}
 .calm.loss #reaction{animation:none;filter:none}
 .calm.loss #bravo::before{content:'';display:inline-block;width:1em;height:1em;margin-right:.32em;vertical-align:-.1em;background:var(--glow);clip-path:polygon(62.5% 0,81.25% 0,81.25% 6.25%,68.75% 6.25%,68.75% 12.5%,62.5% 12.5%,62.5% 31.25%,68.75% 31.25%,68.75% 37.5%,87.5% 37.5%,87.5% 31.25%,93.75% 31.25%,93.75% 18.75%,100% 18.75%,100% 43.75%,93.75% 43.75%,93.75% 50%,87.5% 50%,87.5% 56.25%,62.5% 56.25%,25% 93.75%,18.75% 93.75%,18.75% 100%,6.25% 100%,6.25% 93.75%,0 93.75%,0 81.25%,6.25% 81.25%,6.25% 75%,43.75% 37.5%,43.75% 12.5%,50% 12.5%,50% 6.25%,62.5% 6.25%)}
 .calm.loss #incomeJump{color:#efcfaa}
@@ -6199,6 +6205,9 @@ function swing(clientX,bot){
  const punch=Math.round(Math.min(pad.height*1.22,pad.width*.395)),dx=point>mid?1:-1;
  const impact=reduce?0:quick?42:100,hold=quick?62:129,exit=quick?101:172;
  const manualRoom=!bot&&!reduce&&isPixel();
+ // 첫 결과만 접촉 뒤에 띄운다. 이미 보이는 카드는 연타 중에도 유지한다.
+ const result=$('winfx');
+ const carry=manualRoom&&result.matches('.shine,.loss');
  clearRoomBlow();
  if(!bot)clack(impact,false);
  let contact=null;
@@ -6232,7 +6241,7 @@ function swing(clientX,bot){
    const cel=roomBeat(t,impact,hold,exit,quick);
    if(roomBlow?.cel!==cel){
     roomBlow={board,cel};
-    $('winfx').toggleAttribute('data-windup',cel<=3);
+    result.toggleAttribute('data-windup',!carry&&cel<=3);
     paint();
    }
   }
@@ -6700,7 +6709,7 @@ function placeHeadline(){
 }
 window.addEventListener('resize',placeHeadline);
 function placeRoomResult(){
- const fx=$('winfx');if(!fx.classList.contains('calm')||!fx.matches('.loss,.evolved'))return;
+ const fx=$('winfx');if(!fx.matches('.calm.report,.calm.evolved'))return;
  const room=$('stage').getBoundingClientRect();
  fx.style.setProperty('--roomX',Math.round(room.left+room.width/2)+'px');
  fx.style.setProperty('--roomY',Math.round(room.top+Math.min(room.height/2,Math.max(68,room.height*.29)))+'px');
@@ -6708,13 +6717,19 @@ function placeRoomResult(){
 }
 window.addEventListener('resize',placeRoomResult);
 function cutIn(kind,title,change,detail,large=false,upgrade=false){
- darken();const serial=fxSeq,fx=$('winfx'),face=$('reaction');
+ const fx=$('winfx'),face=$('reaction');
+ const refresh=fx.matches('.shine,.loss');
+ const opacity=refresh?getComputedStyle(fx).opacity:'1';
+ darken();const serial=fxSeq;
  const repair=kind==='break',wild=kind==='great',loss=repair||kind==='drop'||kind==='wreck';
  const down=kind==='drop',quiet=repair||down||kind==='up',strong=large||kind==='wreck',reduced=noMotion();
- const duration=upgrade?1580:repair?1350:quiet?(large?940:860):kind==='wreck'?1950:wild?1520:1120;
+ const report=quiet&&!upgrade&&!large;
+ // 두 시점은 같은 시계를 쓴다. 일반 성공과 수리는 문구만 더 오래 남긴다.
+ const effect=upgrade?1580:repair?1350:quiet?(large?940:860):kind==='wreck'?1950:wild?1520:1120;
+ const duration=repair?2000:report&&kind==='up'?1800:effect;
  const pose=loss?'sad':wild?'wild':'cheer';face.dataset.low='no';face.dataset.pose=pose;delete face.dataset.frame;
  if(wild)wildPose(face,reduced?3:0);else face.src=pics[repair?'player-sad-low':'player-'+pose];
- if(loss)sadUntil=performance.now()+duration+200;else happy=performance.now()+duration;
+ if(loss)sadUntil=performance.now()+effect+200;else happy=performance.now()+effect;
  fx.dataset.result=kind;fx.style.setProperty('--span',duration+'ms');
  $('bravo').replaceChildren(...[...title].map((c,i)=>{
   const e=document.createElement('i');e.textContent=c;e.style.setProperty('--delay',i*45+'ms');e.style.color=down?'#ffaf9c':repair?'#ffbf65':quiet?'#9fffe2':(loss?['#fff4c7','#ffac56','#ff654b','#ffcc88','#ff7259']:['#ff66b3','#ffaf53','#fff468','#88ff95','#64ffff','#d09cff'])[i%6]||(loss?'#ff8155':'#fff8ab');return e;
@@ -6722,11 +6737,18 @@ function cutIn(kind,title,change,detail,large=false,upgrade=false){
  $('boost').textContent=change;$('incomeJump').textContent=detail;
  void fx.offsetWidth;fx.className=(loss?'loss':'shine')+(strong?' big':'')+(wild?' frenzy':quiet?' calm':'');
  if(upgrade)fx.classList.add('evolved');
- if(repair||down||upgrade)placeRoomResult();
+ if(report){
+  fx.classList.add('report');
+  if(refresh){
+   fx.classList.add('refresh');
+   fx.style.setProperty('--carryAlpha',opacity);
+  }
+ }
+ if(report||upgrade)placeRoomResult();
  if(!repair&&!down) $('hit').classList.add(loss?'dented':'charged');
  if(wild||kind==='wreck'){fx.classList.add('headline');placeHeadline()}
  if(!loss)lightKeys(kind,serial,reduced);
- if(!reduced&&!quiet)arcadeWave(kind,loss,strong,duration);
+ if(!reduced&&!quiet)arcadeWave(kind,loss,strong,effect);
  const sequence=upgrade?[659,831,988,1319,1661,1976,2637]:repair?[392,294]:down?[392,294]:loss?[294,196,147,98,65]:wild?[523,784,1047,1319,1568,1047,1568,2093]:[659,988];
  sequence.forEach((note,i)=>setTimeout(()=>{if(serial===fxSeq)beep(note,(repair||down)?.09:loss?.18:(wild||upgrade)?.135:.085,repair||down||upgrade)},i*(loss?99:69)));
  fxTimer=setTimeout(()=>{if(serial===fxSeq){stopNeon();fx.className='';$('hit').classList.remove('charged','dented')}},duration);
